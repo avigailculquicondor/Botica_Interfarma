@@ -1,4 +1,4 @@
-# Botica Interfarma
+# Botica Interfarma Comas
 
 Proyecto académico desarrollado para el curso **Fundamentos de Programación II**, con enfoque en programación orientada a objetos. La aplicación busca representar las operaciones básicas de una botica y servir como práctica de diseño de clases, encapsulamiento y relaciones entre objetos.
 
@@ -13,11 +13,15 @@ Proyecto académico desarrollado para el curso **Fundamentos de Programación II
 
 El alcance puede incluir las siguientes operaciones, según la implementación del proyecto:
 
-- Registrar y consultar productos.
-- Mantener información de precios y existencias.
-- Buscar productos en el catálogo.
-- Registrar ventas y actualizar el inventario.
-- Mostrar resúmenes de productos o ventas.
+1. Registrar producto
+2. Registrar ingreso de mercaderia
+3. Listar inventario
+4. Buscar producto por codigo
+5. Registrar venta
+6. Consultar productos con stock critico
+7. Listar ventas realizadas
+8. Mostrar resumen de ventas
+9. Salir
 
 ## Conceptos de programación orientada a objetos
 
@@ -45,7 +49,7 @@ La organización puede variar de acuerdo con la implementación. Se recomienda s
 
 ## Autores
 
-Proyecto realizado por **Avigail Culquicondor Méndez** para el curso **Fundamentos de Programación II**.
+Proyecto realizado por: **Grupo 2** para el curso **Fundamentos de Programación II**.
 
 ## Estado
 
