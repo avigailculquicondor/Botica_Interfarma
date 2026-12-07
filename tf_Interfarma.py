@@ -4,7 +4,7 @@ import math
 
 
 # ==========================================================
-# CLASES PARA EL CALCULO DEL DESCUENTO (PATRON STRATEGY)
+# CLASES PARA EL CALCULO DEL DESCUENTO 
 # ==========================================================
 
 class cEstrategiaDescuento(ABC):
@@ -107,7 +107,7 @@ class cInventario:
                 return producto
 
         if mostrar_error:
-            raise ("No se encontro un producto con ese codigo.")
+            raise LookupError("No se encontro un producto con ese codigo.")
 
         return None
 
@@ -142,11 +142,15 @@ class cVenta:
         self.cantidad = e_cantidad
         self.fecha = e_fecha
 
+        # Los precios registrados ya incluyen IGV.
+        # Se calcula el descuento sobre el importe final y NO se vuelve a sumar IGV.
         self.subtotal = round(self.precio * self.cantidad, 2)
         self.descuento = e_estrategia.CalcularDescuento(self.subtotal)
-        self.baseimponible = round(self.subtotal - self.descuento, 2)
-        self.igv = round(self.baseimponible * 0.18, 2)
-        self.total = round(self.baseimponible + self.igv, 2)
+        self.total = round(self.subtotal - self.descuento, 2)
+
+        # Desglose informativo del IGV incluido en el total (no se agrega nuevamente).
+        self.baseimponible = round(self.total / 1.18, 2)
+        self.igv = round(self.total - self.baseimponible, 2)
 
 
 # ==========================================================
@@ -187,7 +191,11 @@ class cBotica:
         if dia_semana == None:
             dia_semana = date.today().weekday()
 
-        if dia_semana == 0:
+        # Aplicar 10% únicamente cuando el subtotal de la compra
+        # sea mayor a S/ 200, sin considerar el día de la semana.
+        subtotal_compra = round(producto.precio * cantidad, 2)
+
+        if subtotal_compra > 200:
             estrategia = cDescuentoLunes()
         else:
             estrategia = cSinDescuento()
@@ -223,7 +231,7 @@ def LeerEntero(mensaje):
             numero = int(input(mensaje))
             return numero
         except ValueError:
-            print("Error: debe ingresar un número entero.")
+            print("Error: debe ingresar un numero entero.")
 
 
 def LeerDecimal(mensaje):
@@ -255,8 +263,8 @@ def MostrarComprobante(venta):
     print("----------------------------------------------")
     print("Subtotal:          S/", f"{venta.subtotal:.2f}")
     print("Descuento:         S/", f"{venta.descuento:.2f}")
-    print("Base imponible:    S/", f"{venta.baseimponible:.2f}")
-    print("IGV (18%):         S/", f"{venta.igv:.2f}")
+    print("Precio Sin IGV:    S/", f"{venta.baseimponible:.2f}")
+    print("IGV incluido (18%): S/", f"{venta.igv:.2f}")
     print("----------------------------------------------")
     print("TOTAL A PAGAR:     S/", f"{venta.total:.2f}")
     print("==============================================")
@@ -272,7 +280,7 @@ def RegistrarProductoMenu(objBotica):
         raise ValueError(
             "No se puede registrar: el codigo del producto ya existe."
         )
-    
+
     nombre = input("Ingrese nombre: ").strip()
     precio = LeerDecimal("Ingrese precio unitario: S/ ")
     stock = LeerEntero("Ingrese stock inicial: ")
@@ -351,16 +359,39 @@ def MostrarProductosCriticos(objBotica):
 
 
 def MostrarVentas(objBotica):
-    print("\n--- LISTADO DE VENTAS ---")
+    print("--- LISTADO DETALLADO DE VENTAS ---")
     ventas = objBotica.ListarVentas()
 
     if len(ventas) == 0:
         print("Todavia no se han registrado ventas.")
         return
 
+    print("REGLA DE DESCUENTO: 10% para compras superiores a S/ 200.00")
+    print("El descuento no depende del dia de la semana.")
+
     for numero, venta in enumerate(ventas, start=1):
-        print(f"{numero}. {venta.fecha} | {venta.codigo} | {venta.nombre} | "
-              f"Cantidad: {venta.cantidad} | Total: S/ {venta.total:.2f}")
+        print("----------------------------------------------")
+        print(f"VENTA N. {numero}")
+        print("----------------------------------------------")
+        print("Fecha:", venta.fecha)
+        print("Codigo:", venta.codigo)
+        print("Producto:", venta.nombre)
+        print("Cantidad:", venta.cantidad)
+        print(f"Subtotal:          S/ {venta.subtotal:.2f}")
+
+        if venta.descuento > 0:
+            print("Condicion: Compra superior a S/ 200.00")
+            print("Descuento aplicado: 10%")
+        else:
+            print("Condicion: Compra de S/ 200.00 o menos")
+            print("Descuento aplicado: 0%")
+
+        print(f"Descuento:         S/ {venta.descuento:.2f}")
+        print(f"Precio sin IGV:    S/ {venta.baseimponible:.2f}")
+        print(f"IGV incluido (18%): S/ {venta.igv:.2f}")
+        print("----------------------------------------------")
+        print(f"TOTAL A PAGAR:     S/ {venta.total:.2f}")
+        print("----------------------------------------------")
 
 
 def MostrarResumenVentas(objBotica):
